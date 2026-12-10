@@ -7,11 +7,35 @@ import sys
 recording = Path(__file__).with_name("qoder-acp-recording.json").read_text()
 root = None
 
-def event(update):
-    return {"jsonrpc": "2.0", "method": "session/update", "params": {"sessionId": root, "update": update}}
+def event(update, session_id=None):
+    return {"jsonrpc": "2.0", "method": "session/update", "params": {"sessionId": session_id or root, "update": update}}
 
 def send(message):
     print(json.dumps(message), flush=True)
+
+def reply_patch_controls(update):
+    child = update["senderSessionId"]
+    child_reply, parent_reply = update["senderMessageId"], update["messageId"]
+
+    def text(value):
+        return [{"type": "text", "text": value}]
+
+    def frame(session, message_id, content, **links):
+        return event({"sessionUpdate": "session_message", "messageId": message_id, "content": content, **links}, session)
+
+    second_text = "Synthetic second reply"
+    yield frame(child, "reply-control-child", text(second_text), senderSessionId=child,
+                recipientSessionId=root, recipientMessageId="reply-control-parent")
+    yield frame(root, "reply-control-parent", text(second_text), senderSessionId=child,
+                recipientSessionId=root, senderMessageId="reply-control-child")
+    yield frame(child, child_reply, text(second_text), senderSessionId=child,
+                recipientSessionId=root, recipientMessageId=parent_reply)
+    yield frame(root, parent_reply, text(second_text))
+    yield frame(child, "reply-control-child", text("Synthetic replacement"))
+    yield frame(root, "reply-control-parent", text("Synthetic replacement"))
+    yield frame(child, "reply-control-child", None)
+    yield frame(root, "reply-control-parent", [])
+
 
 for line in sys.stdin:
     request = json.loads(line)
@@ -53,6 +77,12 @@ for line in sys.stdin:
                     ):
                         send(event(control))
             send(frame)
+            if (os.getenv("QODER_REPLAY_REPLY_PATCHES") == "1"
+                    and update.get("sessionUpdate") == "session_message"
+                    and update.get("recipientSessionId") == root
+                    and frame["params"]["sessionId"] == root):
+                for control in reply_patch_controls(update):
+                    send(control)
     elif method == "session/delete":
         send({"jsonrpc": "2.0", "id": request["id"], "result": {}})
     else:

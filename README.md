@@ -4,15 +4,17 @@ This records a real Qoder turn from the public `qoder-agent-acp` adapter at `f68
 
 The live provider did not emit `session_message_chunk`. With `QODER_REPLAY_CONTROLS=1`, the launcher adds a synthetic chunk for the recorded child reply and an unrelated `future_test_update` before the parent's idle state. Both controls are absent by default and are separate from the recording. With `QODER_REPLAY_PARENT_ONLY=1`, the launcher replays the recording with only the child-side reply removed. Its linked parent-side copy and all other recorded frames remain in their original order.
 
+With `QODER_REPLAY_REPLY_PATCHES=1`, the launcher adds synthetic message updates after the recorded reply. It adds a second linked reply, replaces the first with the same text as the second, and then replaces and clears the second with content-only patches. The verifier checks the two final reply rows in the child conversation as well as the parent work log.
+
 ## Replay through T3 Code
 
-Use Python 3.9 or newer. With dependencies installed in the [PR source checkout](https://github.com/pingdotgg/t3code/pull/52789) and T3 Code nightly `0.1.16-nightly.20261210.6017` available as `t3`, run the following from this directory. The verifier starts four isolated loopback servers on ports 3883–3886 and checks their persisted SQLite projections. It uses no Qoder credentials or live provider. It leaves the temporary databases in the directory printed at startup.
+Use Python 3.9 or newer. With dependencies installed in the [PR source checkout](https://github.com/pingdotgg/t3code/pull/52789) and T3 Code nightly `0.1.16-nightly.20261210.6017` available as `t3`, run the following from this directory. The verifier starts five isolated loopback servers on ports 3883–3887 and checks their persisted SQLite projections. It uses no Qoder credentials or live provider. It leaves the temporary databases in the directory printed at startup.
 
 ```sh
 python3 verify.py "$PWD" /path/to/t3code-pr-checkout
 ```
 
-The run on `7f8303ee` yielded the following results.
+The run on `d9cece58` yielded the following results.
 
 | Build and fixture | Persisted parent work-log warnings | Child |
 | --- | --- | --- |
@@ -20,5 +22,6 @@ The run on `7f8303ee` yielded the following results.
 | PR head, with controls | `session_message_chunk`, `future_test_update` | One completed child and one Read |
 | PR head, recorded traffic only | None | One completed child and one Read |
 | PR head, parent-only reply control | `session_message` | One completed child and one Read |
+| PR head, reply patch controls | None | One completed child, one Read, and two reply rows with the expected replacement and clear |
 
 To inspect a run manually, register the absolute path to this directory's `qoder-agent-acp` as a local ACP Registry command and send one prompt on the default model. The launcher replays the same turn on each new connection.

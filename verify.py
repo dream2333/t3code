@@ -7,7 +7,7 @@ ws = work / "workspace"
 ws.mkdir()
 (ws / "package.json").write_text('{"name":"qoder-card-smoke"}\n')
 prompt = "Ask one Explore subagent to read package.json and report the package name."
-def verify(mode, port, command, controls, parent_only, expected):
+def verify(mode, port, command, controls, parent_only, expected, reply_patches=False):
     base = work / mode
     userdata = base / "userdata"
     userdata.mkdir(parents=True)
@@ -20,6 +20,7 @@ def verify(mode, port, command, controls, parent_only, expected):
         **os.environ,
         "QODER_REPLAY_CONTROLS": str(int(controls)),
         "QODER_REPLAY_PARENT_ONLY": str(int(parent_only)),
+        "QODER_REPLAY_REPLY_PATCHES": str(int(reply_patches)),
     }
     with (base / "server.log").open("wb") as log:
         proc = subprocess.Popen([*command, 'serve', '--mode','web','--host','127.0.0.1','--port',str(port),'--base-dir',str(base),str(ws)],stdout=log,stderr=log,env=env)
@@ -45,6 +46,20 @@ def verify(mode, port, command, controls, parent_only, expected):
             assert reads == 1
             warnings={title.removeprefix('Unsupported ACP update: ') for title, in db.execute("select json_extract(payload_json,'$.title') as title from orchestration_v2_projection_turn_items where thread_id=? and title like 'Unsupported ACP update: %'",(parent,))}
             assert warnings==expected,(mode,warnings,expected)
+            if reply_patches:
+                replies = db.execute("""
+                    select json_extract(items.payload_json, '$.nativeItemRef.nativeId'),
+                           json_extract(messages.payload_json, '$.text')
+                    from orchestration_v2_projection_turn_items items
+                    join orchestration_v2_projection_messages messages
+                    on messages.message_id = json_extract(items.payload_json, '$.messageId')
+                    where items.thread_id = ?
+                      and json_extract(items.payload_json, '$.nativeItemRef.nativeId') like '%:session-reply:%'
+                """, (child,))
+                rows = {native_id.split(":session-reply:", 1)[1]: text for native_id, text in replies}
+                assert len(rows) == 2, (mode, rows)
+                assert rows.pop("reply-control-child") == "", (mode, rows)
+                assert list(rows.values()) == ["Synthetic second reply"], (mode, rows)
             return mode,sorted(warnings),status,reads
         finally:
             proc.terminate()
@@ -59,7 +74,8 @@ args = [
      {'future_test_update', 'session_message_chunk'}),
     ('pr-head-recorded-only', 3885, patched, False, False, set()),
     ('pr-head-parent-only', 3886, patched, False, True, {'session_message'}),
+    ('pr-head-reply-patches', 3887, patched, False, False, set(), True),
 ]
-with ThreadPoolExecutor(max_workers=4) as pool:
+with ThreadPoolExecutor(max_workers=5) as pool:
     for result in pool.map(lambda values: verify(*values), args):
         print(result, flush=True)
