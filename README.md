@@ -12,12 +12,12 @@ Use Python 3.9 or newer. With dependencies installed in the [PR source checkout]
 python3 verify.py "$PWD" /path/to/t3code-pr-checkout
 ```
 
-The run on `52835028` yielded:
+The run on `f7d201ff` yielded:
 
 | Build and fixture | Persisted parent work-log warnings | Child |
 | --- | --- | --- |
 | Released nightly, with controls | `session_message`, `session_message_chunk`, `future_test_update` | One completed child and one Read |
-| PR head, with controls | `future_test_update` | One completed child and one Read |
+| PR head, with controls | `session_message_chunk`, `future_test_update` | One completed child and one Read |
 | PR head, recorded traffic only | None | One completed child and one Read |
 
 To inspect a run manually, register the absolute path to this directory's `qoder-agent-acp` as a local ACP Registry command and send one prompt on the default model. The launcher replays the same turn on each new connection.

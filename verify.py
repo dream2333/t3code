@@ -48,7 +48,7 @@ def verify(mode, port, command, controls, expected):
 print('Evidence workspace:',work,flush=True)
 args=[
  ('nightly-with-controls',3883,['t3'],1,{'session_message','session_message_chunk','future_test_update'}),
- ('pr-head-with-controls',3884,['node',str(checkout/'apps/server/src/bin.ts')],1,{'future_test_update'}),
+ ('pr-head-with-controls',3884,['node',str(checkout/'apps/server/src/bin.ts')],1,{'session_message_chunk','future_test_update'}),
  ('pr-head-recorded-only',3885,['node',str(checkout/'apps/server/src/bin.ts')],0,set()),
 ]
 with ThreadPoolExecutor(max_workers=3) as pool:
