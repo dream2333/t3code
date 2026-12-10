@@ -32,6 +32,13 @@ for line in sys.stdin:
                 if method == "session/new":
                     root = frame["result"]["sessionId"]
             update = frame.get("params", {}).get("update", {})
+            if (
+                os.getenv("QODER_REPLAY_PARENT_ONLY") == "1"
+                and update.get("sessionUpdate") == "session_message"
+                and update.get("recipientSessionId") == root
+                and frame["params"]["sessionId"] == update.get("senderSessionId")
+            ):
+                continue
             if frame.get("params", {}).get("sessionId") == root:
                 if (update.get("sessionUpdate") == "session_message" and
                         update.get("recipientSessionId") == root):

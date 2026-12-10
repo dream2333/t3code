@@ -7,7 +7,7 @@ ws = work / "workspace"
 ws.mkdir()
 (ws / "package.json").write_text('{"name":"qoder-card-smoke"}\n')
 prompt = "Ask one Explore subagent to read package.json and report the package name."
-def verify(mode, port, command, controls, expected):
+def verify(mode, port, command, controls, parent_only, expected):
     base = work / mode
     userdata = base / "userdata"
     userdata.mkdir(parents=True)
@@ -16,7 +16,11 @@ def verify(mode, port, command, controls, expected):
         "driver": "acpRegistry", "displayName": "Qoder ACP recording", "enabled": True,
         "config": {"source": "local", "commandPath": str(kit / "qoder-agent-acp")}
     }}}))
-    env = {**os.environ, "QODER_REPLAY_CONTROLS":str(controls)}
+    env = {
+        **os.environ,
+        "QODER_REPLAY_CONTROLS": str(int(controls)),
+        "QODER_REPLAY_PARENT_ONLY": str(int(parent_only)),
+    }
     with (base / "server.log").open("wb") as log:
         proc = subprocess.Popen([*command, 'serve', '--mode','web','--host','127.0.0.1','--port',str(port),'--base-dir',str(base),str(ws)],stdout=log,stderr=log,env=env)
         try:
@@ -46,11 +50,16 @@ def verify(mode, port, command, controls, expected):
             proc.terminate()
             proc.wait(timeout=15)
 print('Evidence workspace:',work,flush=True)
-args=[
- ('nightly-with-controls',3883,['t3'],1,{'session_message','session_message_chunk','future_test_update'}),
- ('pr-head-with-controls',3884,['node',str(checkout/'apps/server/src/bin.ts')],1,{'session_message_chunk','future_test_update'}),
- ('pr-head-recorded-only',3885,['node',str(checkout/'apps/server/src/bin.ts')],0,set()),
+nightly = ['t3']
+patched = ['node', str(checkout / 'apps/server/src/bin.ts')]
+args = [
+    ('nightly-with-controls', 3883, nightly, True, False,
+     {'session_message', 'session_message_chunk', 'future_test_update'}),
+    ('pr-head-with-controls', 3884, patched, True, False,
+     {'future_test_update', 'session_message_chunk'}),
+    ('pr-head-recorded-only', 3885, patched, False, False, set()),
+    ('pr-head-parent-only', 3886, patched, False, True, {'session_message'}),
 ]
-with ThreadPoolExecutor(max_workers=3) as pool:
-    for result in pool.map(lambda values: verify(*values),args):
-        print(result,flush=True)
+with ThreadPoolExecutor(max_workers=4) as pool:
+    for result in pool.map(lambda values: verify(*values), args):
+        print(result, flush=True)
