@@ -57,8 +57,9 @@ def verify(mode, port, command, controls, parent_only, expected, reply_patches=F
                       and json_extract(items.payload_json, '$.nativeItemRef.nativeId') like '%:session-reply:%'
                 """, (child,))
                 rows = {native_id.split(":session-reply:", 1)[1]: text for native_id, text in replies}
-                assert len(rows) == 2, (mode, rows)
+                assert len(rows) == 3, (mode, rows)
                 assert rows.pop("reply-control-child") == "", (mode, rows)
+                assert rows.pop("reply-control-unchanged") == "Synthetic replacement", (mode, rows)
                 assert list(rows.values()) == ["Synthetic second reply"], (mode, rows)
             return mode,sorted(warnings),status,reads
         finally:

@@ -33,8 +33,12 @@ def reply_patch_controls(update):
     yield frame(root, parent_reply, text(second_text))
     yield frame(child, "reply-control-child", text("Synthetic replacement"))
     yield frame(root, "reply-control-parent", text("Synthetic replacement"))
+    yield frame(child, "reply-control-unchanged", text("Synthetic replacement"), senderSessionId=child,
+                recipientSessionId=root, recipientMessageId="reply-control-unchanged-parent")
     yield frame(child, "reply-control-child", None)
     yield frame(root, "reply-control-parent", [])
+    yield frame(root, "reply-control-unchanged-parent", text("Synthetic replacement"), senderSessionId=child,
+                recipientSessionId=root, senderMessageId="reply-control-unchanged")
 
 
 for line in sys.stdin:
