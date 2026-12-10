@@ -14,7 +14,7 @@ Use Python 3.9 or newer. With dependencies installed in the [PR source checkout]
 python3 verify.py "$PWD" /path/to/t3code-pr-checkout
 ```
 
-The run on `d9cece58` yielded the following results.
+The run on `b75142f4` yielded the following results.
 
 | Build and fixture | Persisted parent work-log warnings | Child |
 | --- | --- | --- |
