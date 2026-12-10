@@ -54,12 +54,14 @@ def verify(mode, port, command, controls, parent_only, expected, reply_patches=F
                     join orchestration_v2_projection_messages messages
                     on messages.message_id = json_extract(items.payload_json, '$.messageId')
                     where items.thread_id = ?
-                      and json_extract(items.payload_json, '$.nativeItemRef.nativeId') like '%:session-reply:%'
+                      and json_extract(items.payload_json, '$.type') = 'assistant_message'
                 """, (child,))
-                rows = {native_id.split(":session-reply:", 1)[1]: text for native_id, text in replies}
-                assert len(rows) == 3, (mode, rows)
+                rows = {native_id.split(":message:", 1)[1]: text for native_id, text in replies}
+                assert len(rows) == 5, (mode, rows)
                 assert rows.pop("reply-control-child") == "", (mode, rows)
+                assert rows.pop("reply-control-clear-array") == "", (mode, rows)
                 assert rows.pop("reply-control-unchanged") == "Synthetic replacement", (mode, rows)
+                assert rows.pop("unrelated-assistant") == "Synthetic second reply", (mode, rows)
                 assert list(rows.values()) == ["Synthetic second reply"], (mode, rows)
             return mode,sorted(warnings),status,reads
         finally:

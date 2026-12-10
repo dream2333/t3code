@@ -23,7 +23,13 @@ def reply_patch_controls(update):
     def frame(session, message_id, content, **links):
         return event({"sessionUpdate": "session_message", "messageId": message_id, "content": content, **links}, session)
 
+    def snapshot(message_id, content):
+        return event({"sessionUpdate": "agent_message", "messageId": message_id,
+                      "content": text(content)}, child)
+
     second_text = "Synthetic second reply"
+    yield snapshot("unrelated-assistant", second_text)
+    yield snapshot("reply-control-child", second_text)
     yield frame(child, "reply-control-child", text(second_text), senderSessionId=child,
                 recipientSessionId=root, recipientMessageId="reply-control-parent")
     yield frame(root, "reply-control-parent", text(second_text), senderSessionId=child,
@@ -39,6 +45,13 @@ def reply_patch_controls(update):
     yield frame(root, "reply-control-parent", [])
     yield frame(root, "reply-control-unchanged-parent", text("Synthetic replacement"), senderSessionId=child,
                 recipientSessionId=root, senderMessageId="reply-control-unchanged")
+    yield snapshot("reply-control-clear-array", "Clear this snapshot too")
+    yield frame(child, "reply-control-clear-array", text("Clear this snapshot too"),
+                senderSessionId=child, recipientSessionId=root, recipientMessageId="clear-array-parent")
+    yield frame(root, "clear-array-parent", text("Clear this snapshot too"),
+                senderSessionId=child, recipientSessionId=root, senderMessageId="reply-control-clear-array")
+    yield frame(child, "reply-control-clear-array", [])
+    yield frame(root, "clear-array-parent", [])
 
 
 for line in sys.stdin:
