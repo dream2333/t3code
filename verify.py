@@ -1,0 +1,56 @@
+from concurrent.futures import ThreadPoolExecutor
+import json, os, pathlib, sqlite3, subprocess, sys, tempfile, time, urllib.request
+kit = pathlib.Path(sys.argv[1])
+checkout = pathlib.Path(sys.argv[2])
+work = pathlib.Path(tempfile.mkdtemp(prefix="qoder-acp-publish-proof."))
+ws = work / "workspace"
+ws.mkdir()
+(ws / "package.json").write_text('{"name":"qoder-card-smoke"}\n')
+prompt = "Ask one Explore subagent to read package.json and report the package name."
+def verify(mode, port, command, controls, expected):
+    base = work / mode
+    userdata = base / "userdata"
+    userdata.mkdir(parents=True)
+    provider = 'acpRegistry_qoder_warning_test'
+    (userdata / "settings.json").write_text(json.dumps({"providerInstances": {provider: {
+        "driver": "acpRegistry", "displayName": "Qoder ACP recording", "enabled": True,
+        "config": {"source": "local", "commandPath": str(kit / "qoder-agent-acp")}
+    }}}))
+    env = {**os.environ, "QODER_REPLAY_CONTROLS":str(controls)}
+    with (base / "server.log").open("wb") as log:
+        proc = subprocess.Popen([*command, 'serve', '--mode','web','--host','127.0.0.1','--port',str(port),'--base-dir',str(base),str(ws)],stdout=log,stderr=log,env=env)
+        try:
+            for _ in range(100):
+                if proc.poll() is not None:
+                    raise RuntimeError(f"{mode} server exited; see {base/'server.log'}")
+                try:
+                    urllib.request.urlopen(f"http://127.0.0.1:{port}/.well-known/t3/environment",timeout=1).close()
+                    break
+                except OSError:
+                    time.sleep(.15)
+            else:
+                raise RuntimeError(f"{mode} not ready")
+            subprocess.run([*command,'project','add','--base-dir',str(base),str(ws)],check=True,capture_output=True,timeout=20)
+            complete=subprocess.run([*command,'thread','start','--base-dir',str(base),'--provider',provider,'--model','default','--title',mode,'--wait','--json',str(ws),prompt],check=True,capture_output=True,text=True,timeout=30)
+            run=json.loads(complete.stdout.splitlines()[-1])
+            assert run['status']=='completed' and 'qoder-card-smoke' in run['reply'],run
+            db=sqlite3.connect(f"file:{userdata/'statev2.sqlite'}?mode=ro",uri=True)
+            [(parent,child,status)] = db.execute("select thread_id, child_thread_id, status from orchestration_v2_projection_subagents")
+            assert status=="completed"
+            [(reads,)]=db.execute("select count(*) from orchestration_v2_projection_turn_items where thread_id=? and json_extract(payload_json,'$.title') like 'Read %/package.json'",(child,))
+            assert reads == 1
+            warnings={title.removeprefix('Unsupported ACP update: ') for title, in db.execute("select json_extract(payload_json,'$.title') as title from orchestration_v2_projection_turn_items where thread_id=? and title like 'Unsupported ACP update: %'",(parent,))}
+            assert warnings==expected,(mode,warnings,expected)
+            return mode,sorted(warnings),status,reads
+        finally:
+            proc.terminate()
+            proc.wait(timeout=15)
+print('Evidence workspace:',work,flush=True)
+args=[
+ ('nightly-with-controls',3883,['t3'],1,{'session_message','session_message_chunk','future_test_update'}),
+ ('pr-head-with-controls',3884,['node',str(checkout/'apps/server/src/bin.ts')],1,{'future_test_update'}),
+ ('pr-head-recorded-only',3885,['node',str(checkout/'apps/server/src/bin.ts')],0,set()),
+]
+with ThreadPoolExecutor(max_workers=3) as pool:
+    for result in pool.map(lambda values: verify(*values),args):
+        print(result,flush=True)

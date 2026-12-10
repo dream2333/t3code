@@ -1,0 +1,485 @@
+{
+  "initialize": [
+    {
+      "jsonrpc": "2.0",
+      "id": 1073741824,
+      "result": {
+        "protocolVersion": 2,
+        "info": {
+          "name": "qoder-agent-acp",
+          "version": "0.1.0"
+        },
+        "capabilities": {
+          "session": {
+            "prompt": {
+              "image": {},
+              "embeddedContext": {}
+            },
+            "mcp": {
+              "stdio": {},
+              "http": {}
+            },
+            "delete": {},
+            "fork": {},
+            "options": {},
+            "additionalDirectories": {},
+            "systemPrompt": {},
+            "title": {},
+            "status": {}
+          },
+          "auth": {
+            "status": {}
+          },
+          "quota": {},
+          "providers": {}
+        },
+        "authMethods": [
+          {
+            "type": "terminal",
+            "methodId": "qoder-login",
+            "name": "Sign in to Qoder",
+            "description": "Run the login command in a terminal, then retry.",
+            "args": [
+              "login"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "session/new": [
+    {
+      "jsonrpc": "2.0",
+      "id": 1073741825,
+      "result": {
+        "sessionId": "0ba07e1a-8256-4f11-9ce1-c21c2ec54a73"
+      }
+    }
+  ],
+  "session/prompt": [
+    {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "0ba07e1a-8256-4f11-9ce1-c21c2ec54a73",
+        "update": {
+          "sessionUpdate": "user_message",
+          "messageId": "e4f3a9de-6ff1-465b-9ce2-aa5ca942c18c",
+          "content": [
+            {
+              "type": "text",
+              "text": "Ask one Explore subagent to read package.json and report the package name."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "0ba07e1a-8256-4f11-9ce1-c21c2ec54a73",
+        "update": {
+          "sessionUpdate": "state_update",
+          "state": "running"
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 1073741826,
+      "result": {
+        "messageId": "e4f3a9de-6ff1-465b-9ce2-aa5ca942c18c"
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "0ba07e1a-8256-4f11-9ce1-c21c2ec54a73",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "messageId": "chatcmpl-d17775e0-5982-931c-9b17-deee5ecdc148",
+          "content": {
+            "type": "text",
+            "text": "Launching"
+          }
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "0ba07e1a-8256-4f11-9ce1-c21c2ec54a73",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "messageId": "chatcmpl-d17775e0-5982-931c-9b17-deee5ecdc148",
+          "content": {
+            "type": "text",
+            "text": " an Explore subagent to read"
+          }
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "0ba07e1a-8256-4f11-9ce1-c21c2ec54a73",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "messageId": "chatcmpl-d17775e0-5982-931c-9b17-deee5ecdc148",
+          "content": {
+            "type": "text",
+            "text": " package.json and report its"
+          }
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "0ba07e1a-8256-4f11-9ce1-c21c2ec54a73",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "messageId": "chatcmpl-d17775e0-5982-931c-9b17-deee5ecdc148",
+          "content": {
+            "type": "text",
+            "text": " package name."
+          }
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "0ba07e1a-8256-4f11-9ce1-c21c2ec54a73",
+        "update": {
+          "sessionUpdate": "tool_call_update",
+          "toolCallId": "call_1e6733119d4d4a57b8be34bd",
+          "name": "Agent",
+          "kind": "think",
+          "title": "Agent: Read package.json name",
+          "rawInput": {
+            "description": "Read package.json name",
+            "prompt": "This is a quick read-only lookup. Use the Read tool to read the file <workspace>/package.json. Reply with only the value of its \"name\" field (the package name) \u2014 no other text, no explanation. Do not modify any files.",
+            "run_in_background": false,
+            "subagent_type": "Explore"
+          },
+          "status": "in_progress"
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "0ba07e1a-8256-4f11-9ce1-c21c2ec54a73",
+        "update": {
+          "sessionUpdate": "subagent_update",
+          "sessionId": "d7fd5aa4-4f82-4c69-8474-c8a181ae40e6",
+          "title": "Read package.json name",
+          "description": "Read package.json name",
+          "capabilities": {
+            "cancel": {}
+          },
+          "state": {
+            "state": "running"
+          }
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "0ba07e1a-8256-4f11-9ce1-c21c2ec54a73",
+        "update": {
+          "sessionUpdate": "tool_call_update",
+          "toolCallId": "call_1e6733119d4d4a57b8be34bd",
+          "capabilities": {
+            "cancel": {}
+          }
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "d7fd5aa4-4f82-4c69-8474-c8a181ae40e6",
+        "update": {
+          "sessionUpdate": "state_update",
+          "state": "running"
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "0ba07e1a-8256-4f11-9ce1-c21c2ec54a73",
+        "update": {
+          "sessionUpdate": "session_message",
+          "messageId": "call_1e6733119d4d4a57b8be34bd",
+          "senderSessionId": "0ba07e1a-8256-4f11-9ce1-c21c2ec54a73",
+          "recipientSessionId": "d7fd5aa4-4f82-4c69-8474-c8a181ae40e6",
+          "content": [
+            {
+              "type": "text",
+              "text": "This is a quick read-only lookup. Use the Read tool to read the file <workspace>/package.json. Reply with only the value of its \"name\" field (the package name) \u2014 no other text, no explanation. Do not modify any files."
+            }
+          ],
+          "recipientMessageId": "call_1e6733119d4d4a57b8be34bd"
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "d7fd5aa4-4f82-4c69-8474-c8a181ae40e6",
+        "update": {
+          "sessionUpdate": "session_message",
+          "messageId": "call_1e6733119d4d4a57b8be34bd",
+          "senderSessionId": "0ba07e1a-8256-4f11-9ce1-c21c2ec54a73",
+          "recipientSessionId": "d7fd5aa4-4f82-4c69-8474-c8a181ae40e6",
+          "content": [
+            {
+              "type": "text",
+              "text": "This is a quick read-only lookup. Use the Read tool to read the file <workspace>/package.json. Reply with only the value of its \"name\" field (the package name) \u2014 no other text, no explanation. Do not modify any files."
+            }
+          ],
+          "senderMessageId": "call_1e6733119d4d4a57b8be34bd"
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "d7fd5aa4-4f82-4c69-8474-c8a181ae40e6",
+        "update": {
+          "sessionUpdate": "user_message_chunk",
+          "messageId": "e7cc798e-6811-4e3c-b55b-475b2aeb31aa",
+          "content": {
+            "type": "text",
+            "text": "This is a quick read-only lookup. Use the Read tool to read the file <workspace>/package.json. Reply with only the value of its \"name\" field (the package name) \u2014 no other text, no explanation. Do not modify any files."
+          }
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "d7fd5aa4-4f82-4c69-8474-c8a181ae40e6",
+        "update": {
+          "sessionUpdate": "tool_call_update",
+          "toolCallId": "call_8c40f621fe6943ebb9000187",
+          "name": "Read",
+          "kind": "read",
+          "title": "Read: <workspace>/package.json",
+          "rawInput": {
+            "file_path": "<workspace>/package.json"
+          },
+          "status": "in_progress"
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "d7fd5aa4-4f82-4c69-8474-c8a181ae40e6",
+        "update": {
+          "sessionUpdate": "tool_call_update",
+          "toolCallId": "call_8c40f621fe6943ebb9000187",
+          "status": "completed",
+          "content": [
+            {
+              "type": "content",
+              "content": {
+                "type": "text",
+                "text": "1\t{\"name\":\"qoder-card-smoke\"}\n2\t"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "d7fd5aa4-4f82-4c69-8474-c8a181ae40e6",
+        "update": {
+          "sessionUpdate": "session_message",
+          "messageId": "call_1e6733119d4d4a57b8be34bd:reply",
+          "senderSessionId": "d7fd5aa4-4f82-4c69-8474-c8a181ae40e6",
+          "recipientSessionId": "0ba07e1a-8256-4f11-9ce1-c21c2ec54a73",
+          "content": [
+            {
+              "type": "text",
+              "text": "qoder-card-smoke"
+            }
+          ],
+          "recipientMessageId": "call_1e6733119d4d4a57b8be34bd:reply"
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "0ba07e1a-8256-4f11-9ce1-c21c2ec54a73",
+        "update": {
+          "sessionUpdate": "session_message",
+          "messageId": "call_1e6733119d4d4a57b8be34bd:reply",
+          "senderSessionId": "d7fd5aa4-4f82-4c69-8474-c8a181ae40e6",
+          "recipientSessionId": "0ba07e1a-8256-4f11-9ce1-c21c2ec54a73",
+          "content": [
+            {
+              "type": "text",
+              "text": "qoder-card-smoke"
+            }
+          ],
+          "senderMessageId": "call_1e6733119d4d4a57b8be34bd:reply"
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "0ba07e1a-8256-4f11-9ce1-c21c2ec54a73",
+        "update": {
+          "sessionUpdate": "subagent_update",
+          "sessionId": "d7fd5aa4-4f82-4c69-8474-c8a181ae40e6",
+          "state": {
+            "state": "idle",
+            "stopReason": "end_turn"
+          }
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "d7fd5aa4-4f82-4c69-8474-c8a181ae40e6",
+        "update": {
+          "sessionUpdate": "state_update",
+          "state": "idle",
+          "stopReason": "end_turn"
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "0ba07e1a-8256-4f11-9ce1-c21c2ec54a73",
+        "update": {
+          "sessionUpdate": "tool_call_update",
+          "toolCallId": "call_1e6733119d4d4a57b8be34bd",
+          "status": "completed",
+          "capabilities": {
+            "cancel": null
+          },
+          "content": [
+            {
+              "type": "content",
+              "content": {
+                "type": "text",
+                "text": "qoder-card-smoke"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "0ba07e1a-8256-4f11-9ce1-c21c2ec54a73",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "messageId": "chatcmpl-0d5132bf-882c-99f4-9936-67638171fee3",
+          "content": {
+            "type": "text",
+            "text": "The package name is `q"
+          }
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "0ba07e1a-8256-4f11-9ce1-c21c2ec54a73",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "messageId": "chatcmpl-0d5132bf-882c-99f4-9936-67638171fee3",
+          "content": {
+            "type": "text",
+            "text": "oder-card-smoke`."
+          }
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "0ba07e1a-8256-4f11-9ce1-c21c2ec54a73",
+        "update": {
+          "sessionUpdate": "usage_update",
+          "used": 24639,
+          "size": 991000
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "0ba07e1a-8256-4f11-9ce1-c21c2ec54a73",
+        "update": {
+          "sessionUpdate": "state_update",
+          "state": "idle",
+          "stopReason": "end_turn",
+          "usage": {
+            "totalTokens": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cachedReadTokens": 0,
+            "cachedWriteTokens": 0
+          }
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+        "sessionId": "0ba07e1a-8256-4f11-9ce1-c21c2ec54a73",
+        "update": {
+          "sessionUpdate": "session_info_update",
+          "title": "PR linking instructions"
+        }
+      }
+    }
+  ],
+  "session/close": [
+    {
+      "jsonrpc": "2.0",
+      "id": 1073741827,
+      "result": {}
+    }
+  ]
+}

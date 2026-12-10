@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+import json
+import os
+from pathlib import Path
+import sys
+
+recording = Path(__file__).with_name("qoder-acp-recording.json").read_text()
+root = None
+
+def event(update):
+    return {"jsonrpc": "2.0", "method": "session/update", "params": {"sessionId": root, "update": update}}
+
+def send(message):
+    print(json.dumps(message), flush=True)
+
+for line in sys.stdin:
+    request = json.loads(line)
+    if "id" not in request:
+        continue
+    method = request.get("method")
+    params = request.get("params") or {}
+    if method == "session/new":
+        workspace = json.dumps(params["cwd"])[1:-1]
+    else:
+        workspace = json.dumps(os.getcwd())[1:-1]
+    recording_by_method = json.loads(recording.replace("<workspace>", workspace))
+    if method in recording_by_method:
+        last_reply = None
+        for frame in recording_by_method[method]:
+            if "id" in frame:
+                frame["id"] = request["id"]
+                if method == "session/new":
+                    root = frame["result"]["sessionId"]
+            update = frame.get("params", {}).get("update", {})
+            if frame.get("params", {}).get("sessionId") == root:
+                if (update.get("sessionUpdate") == "session_message" and
+                        update.get("recipientSessionId") == root):
+                    last_reply = update["messageId"]
+                if (method == "session/prompt" and os.getenv("QODER_REPLAY_CONTROLS") == "1" and
+                        update.get("sessionUpdate") == "state_update" and update.get("state") == "idle"):
+                    assert last_reply is not None
+                    for control in (
+                        {"sessionUpdate": "session_message_chunk", "messageId": last_reply,
+                         "content": {"type": "text", "text": "Synthetic chunk control."}},
+                        {"sessionUpdate": "future_test_update"},
+                    ):
+                        send(event(control))
+            send(frame)
+    elif method == "session/delete":
+        send({"jsonrpc": "2.0", "id": request["id"], "result": {}})
+    else:
+        send({"jsonrpc": "2.0", "id": request["id"], "error": {"code": -32601, "message": "Outside recorded turn"}})
