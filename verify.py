@@ -7,7 +7,7 @@ ws = work / "workspace"
 ws.mkdir()
 (ws / "package.json").write_text('{"name":"qoder-card-smoke"}\n')
 prompt = "Ask one Explore subagent to read package.json and report the package name."
-def verify(mode, port, command, controls, parent_only, expected, reply_patches=False):
+def verify(mode, port, command, controls, parent_only, expected, reply_patches=False, mismatch=""):
     base = work / mode
     userdata = base / "userdata"
     userdata.mkdir(parents=True)
@@ -21,6 +21,7 @@ def verify(mode, port, command, controls, parent_only, expected, reply_patches=F
         "QODER_REPLAY_CONTROLS": str(int(controls)),
         "QODER_REPLAY_PARENT_ONLY": str(int(parent_only)),
         "QODER_REPLAY_REPLY_PATCHES": str(int(reply_patches)),
+        "QODER_REPLAY_MISMATCH": mismatch,
     }
     with (base / "server.log").open("wb") as log:
         proc = subprocess.Popen([*command, 'serve', '--mode','web','--host','127.0.0.1','--port',str(port),'--base-dir',str(base),str(ws)],stdout=log,stderr=log,env=env)
@@ -57,13 +58,14 @@ def verify(mode, port, command, controls, parent_only, expected, reply_patches=F
                       and json_extract(items.payload_json, '$.type') = 'assistant_message'
                 """, (child,))
                 rows = {native_id.split(":message:", 1)[1]: text for native_id, text in replies}
-                assert len(rows) == 7, (mode, rows)
+                assert len(rows) == 8, (mode, rows)
                 assert rows.pop("reply-control-child") == "", (mode, rows)
                 assert rows.pop("reply-control-clear-array") == "", (mode, rows)
                 assert rows.pop("reply-control-unchanged") == "Synthetic replacement", (mode, rows)
                 assert rows.pop("unrelated-assistant") == "Synthetic second reply", (mode, rows)
                 assert rows.pop("reply-control-snapshot") == "Newest snapshot", (mode, rows)
                 assert rows.pop("reply-control-image") == "[ACP image (image/png)]", (mode, rows)
+                assert rows.pop("reply-control-long") == "x" * 65536, (mode, rows)
                 assert list(rows.values()) == ["Synthetic second reply"], (mode, rows)
             return mode,sorted(warnings),status,reads
         finally:
@@ -80,6 +82,8 @@ args = [
     ('pr-head-recorded-only', 3885, patched, False, False, set()),
     ('pr-head-parent-only', 3886, patched, False, True, {'session_message'}),
     ('pr-head-reply-patches', 3887, patched, False, False, set(), True),
+    ('pr-head-different-long-text', 3888, patched, False, False, {'session_message'}, True, "text"),
+    ('pr-head-stale-image', 3889, patched, False, False, {'session_message'}, True, "image"),
 ]
 with ThreadPoolExecutor(max_workers=5) as pool:
     for result in pool.map(lambda values: verify(*values), args):

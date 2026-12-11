@@ -67,6 +67,18 @@ def reply_patch_controls(update):
     image = [{"type": "image", "mimeType": "image/png", "data": "AA=="}]
     yield frame(child, "reply-control-image", image)
     yield frame(root, "image-parent", image)
+    image_snapshot = [{"type": "image", "mimeType": "image/png", "data": "AQ=="}]
+    yield event({"sessionUpdate": "agent_message", "messageId": "reply-control-image",
+                 "content": image_snapshot}, child)
+    yield event({"sessionUpdate": "session_message", "messageId": "reply-control-image",
+                 "_meta": {"revision": 2}}, child)
+    mismatch = os.getenv("QODER_REPLAY_MISMATCH")
+    yield frame(root, "image-parent", image if mismatch == "image" else image_snapshot)
+    prefix = "x" * 65536
+    yield frame(child, "reply-control-long", text(prefix + "A"), senderSessionId=child,
+                recipientSessionId=root, recipientMessageId="long-parent")
+    yield frame(root, "long-parent", text(prefix + ("B" if mismatch == "text" else "A")),
+                senderSessionId=child, recipientSessionId=root, senderMessageId="reply-control-long")
 
 
 for line in sys.stdin:
