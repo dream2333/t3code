@@ -4,7 +4,7 @@ This records a real Qoder turn from the public `qoder-agent-acp` adapter at `f68
 
 The live provider did not emit `session_message_chunk`. With `QODER_REPLAY_CONTROLS=1`, the launcher adds a synthetic chunk for the recorded child reply and an unrelated `future_test_update` before the parent's idle state. Both controls are absent by default and are separate from the recording. With `QODER_REPLAY_PARENT_ONLY=1`, the launcher replays the recording with only the child-side reply removed. Its linked parent-side copy and all other recorded frames remain in their original order.
 
-With `QODER_REPLAY_REPLY_PATCHES=1`, the launcher sends synthetic controls after the recorded reply. It sends assistant snapshots and directed updates that share an ID, alongside distinct messages with identical text. Replacement and both clear forms must update the matching reply without changing independent messages. The verifier checks every persisted assistant row in the child conversation and the parent work log.
+With `QODER_REPLAY_REPLY_PATCHES=1`, the launcher sends synthetic controls after the recorded reply. It sends assistant snapshots and directed updates that share an ID, alongside distinct messages with identical text. Replacement and both clear forms must update the matching reply without changing independent messages. The controls also send a metadata-only patch after a newer snapshot and replace a text reply with an image. The verifier checks every persisted assistant row in the child conversation and the parent work log.
 
 ## Replay through T3 Code
 
@@ -14,7 +14,7 @@ Use Python 3.9 or newer. With dependencies installed in the [PR source checkout]
 python3 verify.py "$PWD" /path/to/t3code-pr-checkout
 ```
 
-The run on `eba7137b` yielded the following results.
+The run on `984bd5d3` yielded the following results.
 
 | Build and fixture | Persisted parent work-log warnings | Child |
 | --- | --- | --- |
@@ -22,6 +22,6 @@ The run on `eba7137b` yielded the following results.
 | PR head, with controls | `session_message_chunk`, `future_test_update` | One completed child and one Read |
 | PR head, recorded traffic only | None | One completed child and one Read |
 | PR head, parent-only reply control | `session_message` | One completed child and one Read |
-| PR head, reply patch controls | None | One completed child, one Read, and five assistant rows with the expected replacement, clears, and unchanged text |
+| PR head, reply patch controls | None | One completed child, one Read, and seven assistant rows with the expected replacement, clears, latest snapshot, and image label |
 
 To inspect a run manually, register the absolute path to this directory's `qoder-agent-acp` as a local ACP Registry command and send one prompt on the default model. The launcher replays the same turn on each new connection.

@@ -52,6 +52,21 @@ def reply_patch_controls(update):
                 senderSessionId=child, recipientSessionId=root, senderMessageId="reply-control-clear-array")
     yield frame(child, "reply-control-clear-array", [])
     yield frame(root, "clear-array-parent", [])
+    yield frame(child, "reply-control-snapshot", text("Old snapshot"),
+                senderSessionId=child, recipientSessionId=root, recipientMessageId="snapshot-parent")
+    yield frame(root, "snapshot-parent", text("Old snapshot"),
+                senderSessionId=child, recipientSessionId=root, senderMessageId="reply-control-snapshot")
+    yield snapshot("reply-control-snapshot", "Newest snapshot")
+    yield event({"sessionUpdate": "session_message", "messageId": "reply-control-snapshot",
+                 "_meta": {"revision": 2}}, child)
+    yield frame(root, "snapshot-parent", text("Newest snapshot"))
+    yield frame(child, "reply-control-image", text("Replaced by image"),
+                senderSessionId=child, recipientSessionId=root, recipientMessageId="image-parent")
+    yield frame(root, "image-parent", text("Replaced by image"),
+                senderSessionId=child, recipientSessionId=root, senderMessageId="reply-control-image")
+    image = [{"type": "image", "mimeType": "image/png", "data": "AA=="}]
+    yield frame(child, "reply-control-image", image)
+    yield frame(root, "image-parent", image)
 
 
 for line in sys.stdin:

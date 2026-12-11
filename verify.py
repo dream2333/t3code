@@ -57,11 +57,13 @@ def verify(mode, port, command, controls, parent_only, expected, reply_patches=F
                       and json_extract(items.payload_json, '$.type') = 'assistant_message'
                 """, (child,))
                 rows = {native_id.split(":message:", 1)[1]: text for native_id, text in replies}
-                assert len(rows) == 5, (mode, rows)
+                assert len(rows) == 7, (mode, rows)
                 assert rows.pop("reply-control-child") == "", (mode, rows)
                 assert rows.pop("reply-control-clear-array") == "", (mode, rows)
                 assert rows.pop("reply-control-unchanged") == "Synthetic replacement", (mode, rows)
                 assert rows.pop("unrelated-assistant") == "Synthetic second reply", (mode, rows)
+                assert rows.pop("reply-control-snapshot") == "Newest snapshot", (mode, rows)
+                assert rows.pop("reply-control-image") == "[ACP image (image/png)]", (mode, rows)
                 assert list(rows.values()) == ["Synthetic second reply"], (mode, rows)
             return mode,sorted(warnings),status,reads
         finally:
